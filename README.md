@@ -19,12 +19,12 @@ The main agent plans (with live clarifying questions). You review. Haiku execute
 <td>Explore a feature idea through dialogue, produce a structured summary, and optionally file GitHub issues — before a single line of code is planned.</td>
 </tr>
 <tr>
-<td><code>/ship</code></td>
+<td><code>/cc-ship</code></td>
 <td>Plan + review + implement. The main agent plans the work (with live clarifying questions) and writes <code>.claude/plan.md</code>. You approve. Haiku executes step by step and opens a PR.</td>
 </tr>
 <tr>
 <td><code>/shipplan</code></td>
-<td>Plan only — get the full implementation plan without triggering implementation. Run <code>/ship</code> when ready.</td>
+<td>Plan only — get the full implementation plan without triggering implementation. Run <code>/cc-ship</code> when ready.</td>
 </tr>
 </table>
 
@@ -44,9 +44,9 @@ The main agent plans (with live clarifying questions). You review. Haiku execute
   @issue-creator (Haiku)
   detects repo → gh issue create (one per issue, in order)
       │
-      └──── /ship #N  ──────────────────────────────────────────┐
+      └──── /cc-ship #N  ───────────────────────────────────────┐
                                                                  │
-/ship <description or "issue #N">    /shipplan <same>           │
+/cc-ship <description or "issue #N"> /shipplan <same>           │
        │                                      │                  │
        └──────────────┬───────────────────────┘                  │
                       ▼                                          │
@@ -62,7 +62,7 @@ The main agent plans (with live clarifying questions). You review. Haiku execute
                (request changes → main agent re-plans)
                       │
           ┌───────────┴────────────┐
-      /ship only               /shipplan stops here
+      /cc-ship only            /shipplan stops here
           │
           ▼
     @implementer (Haiku)
@@ -79,7 +79,7 @@ Only implementation is isolated: the implementer runs in its own context window 
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) v2.1+
-- [GitHub CLI](https://cli.github.com/) (`gh`) — required for issue references in `/ship`/`/shipplan`, and for filing issues at the end of `/brainstorm`
+- [GitHub CLI](https://cli.github.com/) (`gh`) — required for issue references in `/cc-ship`/`/shipplan`, and for filing issues at the end of `/brainstorm`
 - `gh auth login` completed in your terminal
 
 ---
@@ -91,13 +91,15 @@ git clone https://github.com/YOUR_HANDLE/cc-ship.git ~/.claude/cc-ship
 bash ~/.claude/cc-ship/install.sh
 ```
 
-Symlinks mean `git pull` propagates changes instantly — no re-running the install script.
+Symlinks mean `git pull` propagates changes instantly — no re-running the install script, unless a skill or agent is added or renamed.
 
 ## Update
 
 ```bash
 cd ~/.claude/cc-ship && git pull
 ```
+
+**Upgrading from `/ship`:** the skill is now `/cc-ship`, because Claude Code ships its own built-in `/ship`. Re-run `install.sh` once after pulling; it replaces the old symlink.
 
 ---
 
@@ -108,13 +110,13 @@ cd ~/.claude/cc-ship && git pull
 /brainstorm add email notifications to event assignments
 
 # Plan + implement from a feature description
-/ship add email notifications to event assignments
+/cc-ship add email notifications to event assignments
 
 # Plan + implement from a GitHub issue
-/ship issue #12
+/cc-ship issue #12
 
 # Plan + implement from a keyword (searches open issues)
-/ship the auth bug
+/cc-ship the auth bug
 
 # Plan only — review before deciding to implement
 /shipplan add email notifications to event assignments
@@ -136,18 +138,18 @@ cc-ship/
 ├── skills/
 │   ├── brainstorm/
 │   │   └── SKILL.md         # /brainstorm — dialogue → summary → issues
-│   ├── ship/
-│   │   └── SKILL.md         # /ship — plan + review + implement + PR
+│   ├── cc-ship/
+│   │   └── SKILL.md         # /cc-ship — plan + review + implement + PR
 │   └── shipplan/
 │       └── SKILL.md         # /shipplan — plan + review only
-└── pi/                      # port of /ship to the Pi coding agent (see below)
+└── pi/                      # port of /cc-ship to the Pi coding agent (see below)
 ```
 
 ---
 
 ## Pi port
 
-`pi/` ports the `/ship` plan-then-implement workflow to the [Pi coding agent](https://github.com/earendil-works/pi). It contains the `/ship` prompt template (`pi/prompts/ship.md`), the implementer agent definition (`pi/agents/implementer.md`), and vendored `question`/`subagent` extensions from Pi's examples (`pi/extensions/`). The plan is written to `.pi/plan.md` instead of `.claude/plan.md`.
+`pi/` ports the `/cc-ship` plan-then-implement workflow to the [Pi coding agent](https://github.com/earendil-works/pi). In Pi the command is still `/ship`. The port contains the `/ship` prompt template (`pi/prompts/ship.md`), the implementer agent definition (`pi/agents/implementer.md`), and vendored `question`/`subagent` extensions from Pi's examples (`pi/extensions/`). The plan is written to `.pi/plan.md` instead of `.claude/plan.md`.
 
 ```bash
 bash ~/.claude/cc-ship/pi/install.sh   # symlinks the pi files into ~/.pi/agent

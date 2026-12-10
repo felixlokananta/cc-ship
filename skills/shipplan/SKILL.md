@@ -38,5 +38,5 @@ Read `.claude/plan.md` and present it to the user in full.
 Then inform the user:
 
 > **Plan saved to `.claude/plan.md`.**
-> - Run `/ship <same arguments>` to implement this plan
+> - Run `/cc-ship <same arguments>` to implement this plan
 > - Describe any changes and run `/shipplan` again to regenerate with revisions

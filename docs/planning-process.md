@@ -1,6 +1,6 @@
 # Planning Process
 
-This document defines the canonical planning process the main agent follows when running `/ship` and `/shipplan`. It is a reference document — not an installed subagent.
+This document defines the canonical planning process the main agent follows when running `/cc-ship` and `/shipplan`. It is a reference document — not an installed subagent.
 
 **Discipline:** during planning, only read the codebase and history (Read, Grep, Glob, and read-only `gh`/`git` commands). Do not modify files except to write `.claude/plan.md`.
 

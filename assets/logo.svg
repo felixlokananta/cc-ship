@@ -121,15 +121,15 @@
     font-family="'SF Mono', 'Fira Code', 'Cascadia Code', monospace"
     font-size="11.5" fill="#a5b4fc">/brainstorm</text>
 
-  <!-- /ship -->
-  <rect x="322" y="133" width="56" height="22" rx="11" fill="#1e1b4b" stroke="#4338ca" stroke-width="1"/>
-  <text x="350" y="148" text-anchor="middle"
+  <!-- /cc-ship -->
+  <rect x="322" y="133" width="72" height="22" rx="11" fill="#1e1b4b" stroke="#4338ca" stroke-width="1"/>
+  <text x="358" y="148" text-anchor="middle"
     font-family="'SF Mono', 'Fira Code', 'Cascadia Code', monospace"
-    font-size="11.5" fill="#a5b4fc">/ship</text>
+    font-size="11.5" fill="#a5b4fc">/cc-ship</text>
 
   <!-- /shipplan -->
-  <rect x="386" y="133" width="80" height="22" rx="11" fill="#1e1b4b" stroke="#4338ca" stroke-width="1"/>
-  <text x="426" y="148" text-anchor="middle"
+  <rect x="402" y="133" width="80" height="22" rx="11" fill="#1e1b4b" stroke="#4338ca" stroke-width="1"/>
+  <text x="442" y="148" text-anchor="middle"
     font-family="'SF Mono', 'Fira Code', 'Cascadia Code', monospace"
     font-size="11.5" fill="#a5b4fc">/shipplan</text>
 </svg>
