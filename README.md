@@ -4,8 +4,8 @@
 
 <br/>
 
-A Claude Code skill that orchestrates a brainstorm → plan → implement workflow.<br>
-The main agent plans (with live clarifying questions). You review. Haiku executes.
+Claude Code skills for a brainstorm → plan → implement workflow.<br>
+The main agent plans, asking questions as it goes. You review. Haiku implements.
 
 </div>
 
@@ -13,114 +13,97 @@ The main agent plans (with live clarifying questions). You review. Haiku execute
 
 ## Skills
 
-<table>
-<tr>
-<td><code>/brainstorm</code></td>
-<td>Explore a feature idea through dialogue, produce a structured summary, and optionally file GitHub issues — before a single line of code is planned.</td>
-</tr>
-<tr>
-<td><code>/cc-ship</code></td>
-<td>Plan + review + implement. The main agent plans the work (with live clarifying questions) and writes <code>.claude/plan.md</code>. You approve. Haiku executes step by step and opens a PR.</td>
-</tr>
-<tr>
-<td><code>/shipplan</code></td>
-<td>Plan only — get the full implementation plan without triggering implementation. Run <code>/cc-ship</code> when ready.</td>
-</tr>
-</table>
+| Skill | What it does |
+|-------|--------------|
+| `/brainstorm` | Explores an idea through dialogue (on Opus), then captures it as GitHub issues or as phases in `docs/plans/implementation-plan.md`. |
+| `/cc-ship` | Plans the work, waits for your approval, has Haiku implement it, checks the result against the plan's goal, and opens a PR. |
+| `/shipplan` | Planning only: writes `.claude/plan.md`, shows it to you, and stops. |
+| `/scope` | Breaks one phase of `implementation-plan.md` into small task docs for a local model (Hermes). Written for the ChurchUp repos; see [Scope](#scope). |
 
 ---
 
 ## How it works
 
+Start with `/brainstorm` if the idea is still rough, or go straight to `/cc-ship` if you know what you want.
+
 ```
-/brainstorm <idea>
-      │
-      ▼
-  dialogue (Opus)
-  scope check → split into issues if needed
-  structured summary → you confirm
-      │
-      ▼
-  @issue-creator (Haiku)
-  detects repo → gh issue create (one per issue, in order)
-      │
-      └──── /cc-ship #N  ───────────────────────────────────────┐
-                                                                 │
-/cc-ship <description or "issue #N"> /shipplan <same>           │
-       │                                      │                  │
-       └──────────────┬───────────────────────┘                  │
-                      ▼                                          │
-         planning phase (main agent) ◄───────────────────────────┘
-         • detects input type (description / issue # / keyword)
-         • fetches GitHub issue via gh CLI if needed
-         • reads the codebase
-         • asks clarifying questions (live via AskUserQuestion)
-         • writes .claude/plan.md
-                      │
-                      ▼
-               YOU review the plan
-               (request changes → main agent re-plans)
-                      │
-          ┌───────────┴────────────┐
-      /cc-ship only            /shipplan stops here
-          │
-          ▼
-    @implementer (Haiku)
-    • confirms understanding before touching files
-    • executes .claude/plan.md step by step
-    • runs make test + commits after each step
-    • opens a PR when done
+               /brainstorm <idea>
+                       │
+        ┌──────────────┴──────────────┐
+        ▼                             ▼
+  GitHub issue(s)          implementation-plan.md
+        │                             │
+        ▼                             ▼
+  /cc-ship issue #N             /scope phase N
+        │                             │
+        ▼                             ▼
+   pull request              task docs for Hermes
 ```
 
-Only implementation is isolated: the implementer runs in its own context window and reads .claude/plan.md fresh. Planning runs in the main agent and can include live clarifying questions.
+### Ship
 
----
+`/cc-ship` takes a feature description, an issue number, or a keyword to search open issues for.
 
-## Requirements
+1. **Plan.** The main agent reads the issue (if any) and the codebase, asks clarifying questions, and writes `.claude/plan.md`.
+2. **Review.** You see the full plan. Nothing is implemented until you reply `yes`; ask for changes and it re-plans.
+3. **Implement.** `@implementer` (Haiku) creates a branch if needed and works through the plan. After each step it runs the step's check, runs `make test` if there is a Makefile, and commits. It tries to fix failing tests up to three times before stopping.
+4. **Verify.** The main agent compares the result with the plan's goal and sends any gaps back to `@implementer`.
+5. **Open a PR.** It pushes the branch and opens a PR against `develop`.
 
-- [Claude Code](https://claude.ai/code) v2.1+
-- [GitHub CLI](https://cli.github.com/) (`gh`) — required for issue references in `/cc-ship`/`/shipplan`, and for filing issues at the end of `/brainstorm`
-- `gh auth login` completed in your terminal
+> **The PR base is `develop`.** If your project doesn't use that branch, change `--base develop` in `skills/cc-ship/SKILL.md`.
+
+`@implementer` runs in its own context and sees only the plan, so the plan has to settle every decision up front.
+
+### Scope
+
+`/scope` checks a phase against the real code and API contracts, then writes numbered task docs to `docs/plans/tasks/phaseN/`. Each one spells out the decisions so Hermes doesn't have to guess.
+
+It assumes the ChurchUp repos and their Hermes engineer skills. To use it elsewhere, edit the repo-specific parts of `skills/scope/SKILL.md`.
 
 ---
 
 ## Install
 
+You need:
+
+- [Claude Code](https://claude.ai/code) v2.1+
+- [GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login`, to read issues, file them, and open PRs
+
 ```bash
-git clone https://github.com/YOUR_HANDLE/cc-ship.git ~/.claude/cc-ship
+git clone https://github.com/felixlokananta/cc-ship.git ~/.claude/cc-ship
 bash ~/.claude/cc-ship/install.sh
 ```
 
-Symlinks mean `git pull` propagates changes instantly — no re-running the install script, unless a skill or agent is added or renamed.
+This symlinks the skills and agents into `~/.claude/`.
 
 ## Update
 
 ```bash
-cd ~/.claude/cc-ship && git pull
+cd ~/.claude/cc-ship && git pull && bash install.sh
 ```
 
-**Upgrading from `/ship`:** the skill is now `/cc-ship`, because Claude Code ships its own built-in `/ship`. Re-run `install.sh` once after pulling; it replaces the old symlink.
+Edits to existing skills take effect on pull. Re-running `install.sh` is only needed when a skill or agent is added or renamed, but it's always safe.
+
+**Upgrading from `/ship`:** the skill is now `/cc-ship`, because Claude Code has its own built-in `/ship`. Re-running `install.sh` replaces the old symlink.
 
 ---
 
 ## Usage
 
 ```bash
-# Brainstorm a feature idea → file GitHub issues
+# Explore an idea, then file it as an issue or add it as a phase
 /brainstorm add email notifications to event assignments
 
-# Plan + implement from a feature description
+# Plan and implement: from a description, an issue, or a keyword
 /cc-ship add email notifications to event assignments
-
-# Plan + implement from a GitHub issue
 /cc-ship issue #12
-
-# Plan + implement from a keyword (searches open issues)
 /cc-ship the auth bug
 
-# Plan only — review before deciding to implement
-/shipplan add email notifications to event assignments
+# Plan only
 /shipplan issue #12
+
+# Break a phase into task docs
+/scope phase 2
 ```
 
 ---
@@ -130,27 +113,33 @@ cd ~/.claude/cc-ship && git pull
 ```
 cc-ship/
 ├── install.sh
-├── docs/
-│   └── planning-process.md  # canonical planning process (followed by main agent)
-├── agents/
-│   ├── implementer.md       # Haiku — executes .claude/plan.md, commits per step
-│   └── issue-creator.md     # Haiku — detects repo, files GitHub issues
 ├── skills/
-│   ├── brainstorm/
-│   │   └── SKILL.md         # /brainstorm — dialogue → summary → issues
-│   ├── cc-ship/
-│   │   └── SKILL.md         # /cc-ship — plan + review + implement + PR
-│   └── shipplan/
-│       └── SKILL.md         # /shipplan — plan + review only
-└── pi/                      # port of /cc-ship to the Pi coding agent (see below)
+│   ├── brainstorm/          # /brainstorm
+│   ├── cc-ship/             # /cc-ship
+│   ├── shipplan/            # /shipplan
+│   └── scope/               # /scope
+├── agents/
+│   ├── implementer.md       # Haiku: executes .claude/plan.md, commits per step
+│   └── issue-creator.md     # Haiku: files GitHub issues from a brainstorm
+├── docs/
+│   ├── planning-process.md  # canonical planning process
+│   ├── design/              # design docs
+│   └── plans/               # implementation plans
+└── pi/                      # port to the Pi coding agent
 ```
 
 ---
 
 ## Pi port
 
-`pi/` ports the `/cc-ship` plan-then-implement workflow to the [Pi coding agent](https://github.com/earendil-works/pi). In Pi the command is still `/ship`. The port contains the `/ship` prompt template (`pi/prompts/ship.md`), the implementer agent definition (`pi/agents/implementer.md`), and vendored `question`/`subagent` extensions from Pi's examples (`pi/extensions/`). The plan is written to `.pi/plan.md` instead of `.claude/plan.md`.
+`pi/` ports the `/cc-ship` workflow to the [Pi coding agent](https://github.com/earendil-works/pi). There the command is still `/ship`, and the plan is written to `.pi/plan.md`. The `question` and `subagent` extensions are vendored from Pi's examples.
 
 ```bash
 bash ~/.claude/cc-ship/pi/install.sh   # symlinks the pi files into ~/.pi/agent
 ```
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
