@@ -156,9 +156,10 @@ Once the goal is verified:
    🤖 Generated with pi via /ship
    ```
 
-4. Create the PR targeting the `develop` branch:
+4. Pick the base branch: `develop` if the remote has it, otherwise the repo's default branch. Then create the PR:
    ```
-   gh pr create --base develop --title "<title>" --body "<body>"
+   base=$(git ls-remote --heads origin refs/heads/develop | grep -q . && echo develop || gh repo view --json defaultBranchRef -q .defaultBranchRef.name)
+   gh pr create --base "$base" --title "<title>" --body "<body>"
    ```
 
 5. Output the PR URL to the user.

@@ -1,14 +1,14 @@
 ---
 name: shipplan
-description: Plans a feature or GitHub issue without implementing it. The main agent plans the work (following docs/planning-process.md, including live clarifying questions), then presents it for review. Accepts a feature description, issue number, or issue keyword. Use this when you want to review a plan before committing to implementation, or build a plan in one session and implement in another.
-argument-hint: <feature description or "issue #N">
+description: Plans a feature or GitHub issue without implementing it. The main agent plans the work (including live clarifying questions), then presents it for review. Accepts a feature description, issue number, or issue keyword. Use this when you want to review a plan before committing to implementation, or build a plan in one session and implement in another.
+argument-hint: '<feature description or "issue #N">'
 ---
 
 Generate an implementation plan for: "$ARGUMENTS"
 
 ## Step 1 — Plan
 
-Follow `docs/planning-process.md` to produce `.claude/plan.md`.
+Read `${CLAUDE_SKILL_DIR}/planning-process.md` (bundled with this skill, not in the user's project) and follow it to produce `.claude/plan.md`. The steps below summarise it; that file has the full rules and the exact plan template.
 
 1. **Detect input type** (within "$ARGUMENTS")
    - Plain text (feature description): go to codebase analysis
@@ -38,5 +38,5 @@ Read `.claude/plan.md` and present it to the user in full.
 Then inform the user:
 
 > **Plan saved to `.claude/plan.md`.**
-> - Run `/cc-ship <same arguments>` to implement this plan
+> - Run `/cc-ship` with no arguments to implement this plan, in this session or a new one
 > - Describe any changes and run `/shipplan` again to regenerate with revisions
