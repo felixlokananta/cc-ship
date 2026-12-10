@@ -5,7 +5,7 @@ Thanks for your interest in improving cc-ship!
 ## Reporting bugs
 
 Open an issue using the **Bug report** template. Include:
-- Which skill or agent misbehaved (`/ship`, `/shipplan`, `/brainstorm`, `@implementer`, planning phase)
+- Which skill or agent misbehaved (`/cc-ship`, `/shipplan`, `/brainstorm`, `@implementer`, planning phase)
 - The exact prompt you ran
 - What happened vs. what you expected
 - Your Claude Code version (`claude --version`)
@@ -18,7 +18,7 @@ Open an issue using the **Feature request** template before writing any code, so
 
 1. Fork the repo and create a branch from `main`.
 2. Edit the relevant file:
-   - Skill behaviour → `skills/ship/SKILL.md` or `skills/shipplan/SKILL.md`
+   - Skill behaviour → `skills/cc-ship/SKILL.md` or `skills/shipplan/SKILL.md`
    - Planning behaviour → `docs/planning-process.md`
    - Implementer behaviour → `agents/implementer.md`
 3. Test locally:
@@ -28,7 +28,7 @@ Open an issue using the **Feature request** template before writing any code, so
 
    # Run the skill against a real project
    cd ~/some-project
-   # In Claude Code: /ship add a hello-world function
+   # In Claude Code: /cc-ship add a hello-world function
    ```
 4. If you changed agent behaviour or the plan format, update `CLAUDE.md`.
 5. Open a PR — the pull request template will guide you through the checklist.

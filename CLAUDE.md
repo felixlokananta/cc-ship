@@ -13,23 +13,23 @@ Six files do all the work:
 | File | Role | Model |
 |------|------|-------|
 | `skills/brainstorm/SKILL.md` | `/brainstorm` — interactive dialogue, structured summary, delegates to `@issue-creator` | (inherits) |
-| `skills/ship/SKILL.md` | `/ship` — plan + review loop + implement | (inherits) |
+| `skills/cc-ship/SKILL.md` | `/cc-ship` — plan + review loop + implement | (inherits) |
 | `skills/shipplan/SKILL.md` | `/shipplan` — plan + review only, no implementation | (inherits) |
-| `docs/planning-process.md` | Canonical planning process (reference doc, followed by the main agent in `/ship` and `/shipplan`) | (not an agent) |
+| `docs/planning-process.md` | Canonical planning process (reference doc, followed by the main agent in `/cc-ship` and `/shipplan`) | (not an agent) |
 | `agents/implementer.md` | `@implementer` — executes `.claude/plan.md` step by step, commits per step | Haiku |
 | `agents/issue-creator.md` | `@issue-creator` — detects repo, files GitHub issues from brainstorm summary | Haiku |
 
 **`/brainstorm` data flow:** `/brainstorm <idea>` → dialogue → structured summary → user confirms → `@issue-creator` files GitHub issues.
 
-**`/ship` data flow:** `/ship <request>` → main agent plans (writes `.claude/plan.md`) → user reviews (can iterate) → main agent re-plans if needed → `@implementer` executes → `/ship` summarises.
+**`/cc-ship` data flow:** `/cc-ship <request>` → main agent plans (writes `.claude/plan.md`) → user reviews (can iterate) → main agent re-plans if needed → `@implementer` executes → `/cc-ship` summarises.
 
-**`/shipplan` data flow:** `/shipplan <request>` → main agent plans (writes `.claude/plan.md`) → presents plan to user → stops. Run `/ship` when ready to implement.
+**`/shipplan` data flow:** `/shipplan <request>` → main agent plans (writes `.claude/plan.md`) → presents plan to user → stops. Run `/cc-ship` when ready to implement.
 
 Only implementation is isolated: the implementer reads `.claude/plan.md` fresh in its own context. Planning runs in the main agent and can include conversation history and live clarifying questions via `AskUserQuestion`.
 
 ## Pi port (`pi/`)
 
-`pi/` is a port of the `/ship` workflow to the Pi coding agent, kept separate from the Claude Code files above. `pi/prompts/ship.md` is the `/ship` prompt template (plans to `.pi/plan.md`), `pi/agents/implementer.md` is the implementer agent (write restrictions expressed in prose — Pi has no per-tool allowlists), and `pi/extensions/` vendors the `question` and `subagent` extensions verbatim from Pi's examples (do not hand-edit; re-vendor from upstream). `pi/install.sh` symlinks these into `~/.pi/agent`. The design doc is `docs/design/2026-07-06-pi-ship-port-design.md`.
+`pi/` is a port of the `/cc-ship` workflow (still named `/ship` in Pi, which has no built-in skill to collide with) to the Pi coding agent, kept separate from the Claude Code files above. `pi/prompts/ship.md` is the `/ship` prompt template (plans to `.pi/plan.md`), `pi/agents/implementer.md` is the implementer agent (write restrictions expressed in prose — Pi has no per-tool allowlists), and `pi/extensions/` vendors the `question` and `subagent` extensions verbatim from Pi's examples (do not hand-edit; re-vendor from upstream). `pi/install.sh` symlinks these into `~/.pi/agent`. The design doc is `docs/design/2026-07-06-pi-ship-port-design.md`.
 
 ## Install / update
 
@@ -42,7 +42,7 @@ bash ~/.claude/cc-ship/install.sh
 cd ~/.claude/cc-ship && git pull
 ```
 
-Symlinks mean `git pull` propagates changes instantly — no re-running the script required.
+Symlinks mean `git pull` propagates changes instantly — no re-running the script required, unless a skill or agent is added or renamed (re-run `install.sh`).
 
 ## Key design constraints
 
@@ -50,7 +50,7 @@ Symlinks mean `git pull` propagates changes instantly — no re-running the scri
 - **Implementer is write-restricted.** Its Bash allowlist is `git *`, `find *`, `cat *`, `mkdir *`, `mv *`, `cp *`, `make *` — no arbitrary shell. It must execute the plan verbatim without re-planning or redesigning.
 - **Plan format is fixed.** `.claude/plan.md` must use the exact structure defined in `docs/planning-process.md` (Source, Summary, Goal, Affected files, Implementation steps, Tests to write, Risks and gotchas, Out of scope). Each implementation step includes a **Verification** check. Do not change this format without updating both the planning process and the skills.
 - **Plans must be self-contained for a smaller executor.** The implementer runs on Haiku and only sees `.claude/plan.md` — no conversation history or codebase exploration. Every decision point must be resolved in the plan itself (never left as a judgment call), and non-trivial logic gets a short code/pseudocode snippet in the step's Details. Plans may not contain full implementations/boilerplate, but targeted snippets for tricky logic are expected, not just prose.
-- **Human review is a revision loop.** `/ship` and `/shipplan` both present the plan and wait for explicit `yes`. If the user describes changes, the main agent re-runs the planning phase with the original request + feedback — revisions go through full codebase analysis, not free-form edits. Implementation never starts without an explicit `yes`.
+- **Human review is a revision loop.** `/cc-ship` and `/shipplan` both present the plan and wait for explicit `yes`. If the user describes changes, the main agent re-runs the planning phase with the original request + feedback — revisions go through full codebase analysis, not free-form edits. Implementation never starts without an explicit `yes`.
 
 ## Agent behaviors
 
@@ -86,4 +86,4 @@ The planner always writes to `.claude/plan.md` **in the user's project**, not in
 ## Requirements in the target environment
 
 - Claude Code v2.1+
-- GitHub CLI (`gh`) with `gh auth login` completed — required when using `issue #N` references with `/ship`/`/shipplan`, and when confirming issue creation at the end of `/brainstorm`
+- GitHub CLI (`gh`) with `gh auth login` completed — required when using `issue #N` references with `/cc-ship`/`/shipplan`, and when confirming issue creation at the end of `/brainstorm`

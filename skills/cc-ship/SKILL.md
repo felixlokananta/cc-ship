@@ -1,5 +1,5 @@
 ---
-name: ship
+name: cc-ship
 description: Orchestrates a full plan-then-implement workflow. The main agent plans the work (following docs/planning-process.md, including live clarifying questions), pauses for human review, then delegates implementation to Haiku (@implementer). Accepts a feature description or a GitHub issue reference like "issue #12".
 argument-hint: <feature description or "issue #N">
 ---
@@ -90,7 +90,7 @@ Once the goal is verified:
    ## Follow-up
    <implementer's 📝 section — omit this section if empty>
 
-   🤖 Generated with [Claude Code](https://claude.ai/claude-code) via /ship
+   🤖 Generated with [Claude Code](https://claude.ai/claude-code) via /cc-ship
    ```
 
 4. Create the PR targeting the `develop` branch:
