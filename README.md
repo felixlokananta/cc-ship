@@ -48,9 +48,9 @@ Start with `/brainstorm` if the idea is still rough, or go straight to `/cc-ship
 2. **Review.** You see the full plan. Nothing is implemented until you reply `yes`; ask for changes and it re-plans.
 3. **Implement.** `@implementer` (Haiku) creates a branch if needed and works through the plan. After each step it runs the step's check, runs `make test` if there is a Makefile, and commits. It tries to fix failing tests up to three times before stopping.
 4. **Verify.** The main agent compares the result with the plan's goal and sends any gaps back to `@implementer`.
-5. **Open a PR.** It pushes the branch and opens a PR against `develop`.
+5. **Open a PR.** It pushes the branch and opens a PR against `develop` if the remote has that branch, otherwise the default branch.
 
-> **The PR base is `develop`.** If your project doesn't use that branch, change `--base develop` in `skills/cc-ship/SKILL.md`.
+If you already ran `/shipplan`, run `/cc-ship` with no arguments: it picks up the saved plan and goes straight to review.
 
 `@implementer` runs in its own context and sees only the plan, so the plan has to settle every decision up front.
 
@@ -99,8 +99,9 @@ Edits to existing skills take effect on pull. Re-running `install.sh` is only ne
 /cc-ship issue #12
 /cc-ship the auth bug
 
-# Plan only
+# Plan only, then implement the saved plan later
 /shipplan issue #12
+/cc-ship
 
 # Break a phase into task docs
 /scope phase 2

@@ -15,7 +15,7 @@ Six files do all the work:
 | `skills/brainstorm/SKILL.md` | `/brainstorm` — interactive dialogue, structured summary, delegates to `@issue-creator` | (inherits) |
 | `skills/cc-ship/SKILL.md` | `/cc-ship` — plan + review loop + implement | (inherits) |
 | `skills/shipplan/SKILL.md` | `/shipplan` — plan + review only, no implementation | (inherits) |
-| `docs/planning-process.md` | Canonical planning process (reference doc, followed by the main agent in `/cc-ship` and `/shipplan`) | (not an agent) |
+| `docs/planning-process.md` | Canonical planning process (reference doc, followed by the main agent in `/cc-ship` and `/shipplan`; symlinked into both skill folders so it resolves via `${CLAUDE_SKILL_DIR}` from any project) | (not an agent) |
 | `agents/implementer.md` | `@implementer` — executes `.claude/plan.md` step by step, commits per step | Haiku |
 | `agents/issue-creator.md` | `@issue-creator` — detects repo, files GitHub issues from brainstorm summary | Haiku |
 
@@ -23,7 +23,7 @@ Six files do all the work:
 
 **`/cc-ship` data flow:** `/cc-ship <request>` → main agent plans (writes `.claude/plan.md`) → user reviews (can iterate) → main agent re-plans if needed → `@implementer` executes → `/cc-ship` summarises.
 
-**`/shipplan` data flow:** `/shipplan <request>` → main agent plans (writes `.claude/plan.md`) → presents plan to user → stops. Run `/cc-ship` when ready to implement.
+**`/shipplan` data flow:** `/shipplan <request>` → main agent plans (writes `.claude/plan.md`) → presents plan to user → stops. Run `/cc-ship` when ready to implement; it reuses the saved plan when called with no arguments or the same request.
 
 Only implementation is isolated: the implementer reads `.claude/plan.md` fresh in its own context. Planning runs in the main agent and can include conversation history and live clarifying questions via `AskUserQuestion`.
 
